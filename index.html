@@ -90,10 +90,8 @@ h1 span{display:inline-block;animation:slam .5s var(--d) cubic-bezier(.2,1.6,.4,
 #mb{display:flex;align-items:center;gap:10px;min-height:54px;padding:5px 18px 5px 6px;border:4px solid var(--ink);border-radius:40px;background:var(--gold);color:var(--ink);font:900 20px "Londrina Solid",Impact,sans-serif;text-decoration:none;cursor:pointer}
 #mb:hover{background:var(--cream)}
 #mb svg{width:42px;height:42px;animation:spin 3s linear infinite}#env:focus-visible{outline:0}
-#mp{width:256px;background:var(--ink);border:4px solid var(--gold);padding:0 6px 6px}
-#mp div{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#mp a{font-weight:700;font-size:15px;display:flex;align-items:center;min-height:44px}
-#mp button{min-width:44px;min-height:44px;border:0;background:none;color:var(--cream);font:700 15px Barlow,Arial,sans-serif;cursor:pointer}
+#mp{position:relative;width:208px;border:4px solid var(--gold);background:var(--ink)}
+#mp button{position:absolute;left:-4px;bottom:100%;min-height:44px;padding:0 14px;border:0;background:var(--gold);color:var(--ink);font:700 15px Barlow,Arial,sans-serif;cursor:pointer}
 #mp iframe{display:block;width:100%;height:200px;border:0}
 footer{padding-bottom:110px!important}
 
@@ -418,7 +416,7 @@ html:not(.open) h1 span,html:not(.open) #hec svg{animation-play-state:paused}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Sex on Fire, Kings of Leon: reproductor oficial de YouTube. Dentro de Claude no se permite, ahí el botón abre YouTube */
 const mb=$('#mb'),mp=$('#mp');
-if(/(^|\.)github\.io$/.test(location.hostname))mb.onclick=e=>{e.preventDefault();mp.innerHTML='<div><a href="'+mb.href+'" target="_blank" rel="noopener">Sex on Fire, Kings of Leon</a><button type="button">Cerrar</button></div><iframe title="Sex on Fire, Kings of Leon" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/RF0HhrwIwp0?autoplay=1&playsinline=1&loop=1&playlist=RF0HhrwIwp0&rel=0"></iframe>';mb.hidden=true;mp.hidden=false;mp.querySelector('button').onclick=()=>{mp.innerHTML='';mp.hidden=true;mb.hidden=false;mb.focus()}};
+if(/(^|\.)github\.io$/.test(location.hostname))mb.onclick=e=>{e.preventDefault();mp.innerHTML='<button type="button">Cerrar</button><iframe title="Sex on Fire, Kings of Leon" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/RF0HhrwIwp0?autoplay=1&playsinline=1&loop=1&playlist=RF0HhrwIwp0&rel=0"></iframe>';mb.hidden=true;mp.hidden=false;mp.querySelector('button').onclick=()=>{mp.innerHTML='';mp.hidden=true;mb.hidden=false;mb.focus()}};
 /* Tu grabación: pon el archivo junto a index.html y escribe aquí su nombre, por ejemplo 'cancion.mp3' */
 const SONG='';
 let au=null;
@@ -430,7 +428,7 @@ try{history.scrollRestoration='manual';if(location.hash)history.replaceState(nul
 const env=$('#env'),arriba=()=>scrollTo({top:0,behavior:'instant'});
 const abrir=()=>{arriba();document.documentElement.classList.add('open');if(au)au.play().catch(()=>{});setTimeout(()=>{env.remove();arriba()},calm?0:2200)};
 arriba();addEventListener('load',()=>{if(env.isConnected)arriba()});
-if(calm)abrir();else{env.onclick=()=>{env.onclick=null;abrir()};env.focus({preventScroll:true})}
+if(calm)abrir();else{env.onclick=()=>{env.onclick=null;abrir();if(!au&&mb.onclick)mb.click()};env.focus({preventScroll:true})}
 
 $('#list').innerHTML=[['4:00 pm','Abren puertas','Llega temprano y agarra lugar cerca del escenario.'],['5:00 pm','Hamburguesas y hot dogs','Recién hechos, para aguantar el concierto.'],['7:00 pm','The Classic 5 en vivo','Old School Band, la banda de la noche. <a href="https://www.instagram.com/theclassic5five" target="_blank" rel="noopener">Síguelos en Instagram: @theclassic5five</a>'],['9:00 pm','Pastel y mañanitas','En versión pesada, cantando todos.'],['9:30 pm','Karaoke sin piedad','Se vale desafinar. No se vale rajarse.']]
 .map(([t,h,p],i)=>`<li class="rv" style="--x:${40+i*14}px;--r:1deg"><time>${t}</time><div><h3>${h}</h3><p>${p}</p></div></li>`).join('');
