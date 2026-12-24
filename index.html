@@ -149,7 +149,7 @@ ol h3{font-size:clamp(27px,3.4vw,40px)}
 form{display:grid;gap:18px;margin-top:26px}
 label{font-weight:700;display:grid;gap:6px}
 input,select{font:600 18px Barlow,Arial,sans-serif;min-height:52px;width:100%;padding:0 14px;background:var(--cream);color:var(--ink);border:0;border-radius:0}
-#msg{min-height:1.5em;font-weight:600}
+#msg{min-height:1.5em;font-weight:600}#msg a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold)}
 #msg textarea{width:100%;font:16px Barlow;margin-top:8px}
 .pass{justify-self:center;width:min(100%,350px);position:relative;padding-top:80px;transform-origin:50% 0;animation:swing 4s ease-in-out infinite}
 .pass::before{content:"";position:absolute;left:50%;top:-60px;width:20px;height:160px;margin-left:-10px;background:var(--red)}
@@ -393,7 +393,7 @@ html:not(.open) h1 span,html:not(.open) #hec svg{animation-play-state:paused}
   <label for="nom">Tu nombre<input id="nom" maxlength="32" autocomplete="name" placeholder="Nombre o apodo de escenario" required></label>
   <label for="num">¿Cuántos van?<select id="num"><option value="1">Voy solo</option><option value="2">Somos 2</option><option value="3">Somos 3</option><option value="4">Somos 4</option></select></label>
   <label for="can">Canción que no puede faltar<input id="can" maxlength="50" placeholder="Artista y canción"></label>
-  <button class="btn" id="ok">Copiar confirmación</button><p id="msg" role="status">Se copia un mensaje listo para pegarlo en el chat de Héctor.</p></form></div>
+  <button class="btn" id="ok">Confirmar por WhatsApp</button><p id="msg" role="status">Se abre el chat de Héctor con tus datos ya escritos. Solo falta que toques enviar.</p></form></div>
  <div class="pass"><div class="card"><div class="top"><svg viewBox="215 60 380 420" class="hector cool" aria-hidden="true"></svg></div><div class="big vip" id="pv">Backstage</div><div class="big" id="pn">Tu nombre</div><p id="pi"></p><p>Sábado 23 de enero, 4:00 pm</p></div></div>
 </div></section>
 <section class="set zig" id="lista" hidden><div class="in">
@@ -480,8 +480,8 @@ let busy=false;const w=$('#wipe');
 $$('a[href^="#"]').forEach(a=>a.onclick=e=>{const t=$(a.getAttribute('href'));e.preventDefault();if(busy)return;const go=()=>{t.scrollIntoView({behavior:'instant'});try{history.replaceState(null,'',a.getAttribute('href'))}catch{}};if(calm)return go();busy=true;w.classList.add('on');setTimeout(go,540);setTimeout(()=>{w.classList.remove('on');busy=false},1150)});
 
 /* puesto en la banda */
-const RO=[['Baterista','Marcas el ritmo de los brindis. Mínimo tres en la noche.'],['Vocalista','Abres el karaoke. Sí, el primero. Sin excusas.'],['Bajista','Nadie te pela, pero sin ti no hay fiesta. Cuidas la hielera.'],['Guitarra líder','Te toca un solo de aire en plena pista, de rodillas.'],['Roadie','Ayudas a cargar y te sirves primero en las hamburguesas.'],['Mánager','Consigues que todos salgan en la foto con Héctor.'],['Fan número uno','Gritas “¡otra, otra!” cada vez que la banda termine.'],['Piloto de gira','Llegas en moto o eliges quién maneja de regreso.']];let ri=0;
-$('#rb').onclick=()=>{ri=(ri+1+Math.floor(Math.random()*(RO.length-1)))%RO.length;$('#rn').textContent=$('#pv').textContent=RO[ri][0];$('#rm').textContent=RO[ri][1];const t=$('#tk');t.classList.remove('go');void t.offsetWidth;t.classList.add('go');pluck(82.4,0,true);pluck(123.5,.02,true)};
+const RO=[['Baterista','Marcas el ritmo de los brindis. Mínimo tres en la noche.'],['Vocalista','Abres el karaoke. Sí, el primero. Sin excusas.'],['Bajista','Nadie te pela, pero sin ti no hay fiesta. Cuidas la hielera.'],['Guitarra líder','Te toca un solo de aire en plena pista, de rodillas.'],['Roadie','Ayudas a cargar y te sirves primero en las hamburguesas.'],['Mánager','Consigues que todos salgan en la foto con Héctor.'],['Fan número uno','Gritas “¡otra, otra!” cada vez que la banda termine.'],['Piloto de gira','Llegas en moto o eliges quién maneja de regreso.']];let ri=0,sorteado=false;
+$('#rb').onclick=()=>{sorteado=true;ri=(ri+1+Math.floor(Math.random()*(RO.length-1)))%RO.length;$('#rn').textContent=$('#pv').textContent=RO[ri][0];$('#rm').textContent=RO[ri][1];const t=$('#tk');t.classList.remove('go');void t.offsetWidth;t.classList.add('go');pluck(82.4,0,true);pluck(123.5,.02,true)};
 
 /* pase */
 const nom=$('#nom'),num=$('#num'),can=$('#can'),q=()=>num.value==='1'?'1 persona':num.value+' personas';
@@ -492,14 +492,19 @@ const col2=()=>db.collection('invitados'),key=t=>t.trim().toLowerCase();
 const copiar=async(m,o,ok,no)=>{try{await navigator.clipboard.writeText(m);o.textContent=ok}catch{o.textContent=no;const t=document.createElement('textarea');t.readOnly=true;t.rows=3;t.value=m;t.setAttribute('aria-label','Texto para copiar');o.append(t);t.select()}};
 /* quien organiza: mismo nombre actualiza la fila en vez de duplicarla */
 const guardar=async d=>{if(admin){const v=rows.find(r=>key(r.nombre)===key(d.nombre)),ref=v?col2().doc(v.id):col2().doc();await ref.set(d);if(!v)rows.push({id:ref.id,...d})}else await db.doc('invitados/'+uid).set(d)};
-$('#f').onsubmit=async e=>{e.preventDefault();const n=nom.value.trim();if(!n){nom.focus();return}
+/* WhatsApp de Héctor: 52 (México) + 10 dígitos */
+const WA='524494643801';
+const mensaje=n=>`¡Héctor! Soy ${n} y confirmo para tu fiesta del sábado 23 de enero. Pase para ${q()}.${can.value.trim()?' Mi canción: '+can.value.trim()+'.':''}${sorteado?'\nMi puesto en la banda: '+RO[ri][0]+'.':''}`;
+$('#f').onsubmit=async e=>{e.preventDefault();const n=nom.value.trim(),o=$('#msg');if(!n){nom.focus();return}
 if(ocupado)return;
-if(db&&(admin?listo:puede)){const o=$('#msg');ocupado=true;o.textContent='Guardando…';
-try{await guardar({nombre:n,personas:+num.value,cancion:can.value.trim(),fecha:Date.now()});ocupado=false;
-o.textContent=admin?n+' ya está en la lista.':'¡Confirmado! Ya estás en la lista. Si cambias algo, vuelve a confirmar.';if(admin){$('#f').reset();nom.dispatchEvent(new Event('input',{bubbles:true}));can.dispatchEvent(new Event('input',{bubbles:true}));num.dispatchEvent(new Event('input',{bubbles:true}))}return}
-catch(x){ocupado=false;if(admin){o.textContent='No se pudo guardar. Inténtalo de nuevo.';return}puede=false;$('#ok').textContent='Copiar confirmación'}}
-const m=`¡Héctor! Soy ${n} y confirmo para tu fiesta del sábado 23 de enero. Pase para ${q()}.${can.value.trim()?' Mi canción: '+can.value.trim()+'.':''}`,o=$('#msg');
-copiar(m,o,'Listo, mensaje copiado. Pégalo en el chat de Héctor para confirmar.','Copia este mensaje y mándaselo a Héctor:')};
+const d={nombre:n,personas:+num.value,cancion:can.value.trim(),fecha:Date.now()};
+if(admin){if(!listo){o.textContent='La lista todavía no carga. Espera un momento.';return}
+ocupado=true;o.textContent='Guardando…';
+try{await guardar(d);o.textContent=n+' ya está en la lista.';$('#f').reset();for(const x of[nom,can,num])x.dispatchEvent(new Event('input',{bubbles:true}))}catch{o.textContent='No se pudo guardar. Inténtalo de nuevo.'}
+ocupado=false;return}
+const l=document.createElement('a');l.href='https://wa.me/'+WA+'?text='+encodeURIComponent(mensaje(n));l.target='_blank';l.rel='noopener';l.textContent='Abrir el chat de Héctor';
+o.textContent='Toca enviar en WhatsApp para confirmar. ¿No se abrió? ';o.append(l);l.click();
+if(db&&puede){ocupado=true;try{await guardar(d)}catch{puede=false}ocupado=false}};
 
 /* lista de invitados */
 const lm=$('#lm'),npers=r=>Math.min(20,Math.max(1,Math.round(+r.personas)||1)),els=new Map();
@@ -517,7 +522,7 @@ catch{lm.textContent=`Se guardaron ${n} de ${hay.length}. Vuelve a intentarlo: n
 $('#cl').onclick=()=>{if(!rows.length){lm.textContent='Aún no hay nadie en la lista.';return}copiar(rows.map(r=>`${r.nombre}\t${npers(r)}\t${r.cancion||''}`).join('\n'),lm,'Lista copiada. Puedes pegarla en una hoja de cálculo.','Copia la lista de aquí:')};
 (async()=>{const c=window.claude;if(!c?.use)return;const[d,u]=await Promise.all([c.use('db'),c.use('user')]);if(!d||!u)return;
 const[id,ed,w]=await Promise.all([u.id(),u.canEdit(),u.can('data.write')]);db=d;uid=id;admin=ed;puede=!!id&&w===true;
-if(!admin){if(puede){$('#ok').textContent='Confirmar asistencia';$('#msg').textContent='Tu nombre queda guardado en la lista de Héctor.'}return}
+if(!admin){return}
 $('#ok').textContent='Agregar a la lista';$('#msg').textContent='Organizas la fiesta: lo que agregues aquí aparece en la lista de abajo.';$('#lista').hidden=$('#nl').hidden=false;
 const vacia='Aún no hay confirmaciones.',carga=lm.textContent,tm=setTimeout(()=>lm.textContent='La lista tarda en responder. Revisa tu conexión.',10000);
 col2().onSnapshot(s=>{rows=s.docs.map(x=>{const v=x.data();return{id:x.id,nombre:String(v.nombre||'Sin nombre'),personas:v.personas,cancion:String(v.cancion||''),fecha:+v.fecha||0}}).sort((a,b)=>b.fecha-a.fecha);pinta();
