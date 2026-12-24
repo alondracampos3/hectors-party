@@ -89,10 +89,7 @@ h1 span{display:inline-block;animation:slam .5s var(--d) cubic-bezier(.2,1.6,.4,
 #mus{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:50;filter:none}
 #mb{display:flex;align-items:center;gap:10px;min-height:54px;padding:5px 18px 5px 6px;border:4px solid var(--ink);border-radius:40px;background:var(--gold);color:var(--ink);font:900 20px "Londrina Solid",Impact,sans-serif;text-decoration:none;cursor:pointer}
 #mb:hover{background:var(--cream)}
-#mb svg{width:42px;height:42px;animation:spin 3s linear infinite}#env:focus-visible{outline:0}
-#mp{position:relative;width:208px;border:4px solid var(--gold);background:var(--ink)}
-#mp button{position:absolute;left:-4px;bottom:100%;min-height:44px;padding:0 14px;border:0;background:var(--gold);color:var(--ink);font:700 15px Barlow,Arial,sans-serif;cursor:pointer}
-#mp iframe{display:block;width:100%;height:200px;border:0}
+#mb svg{width:42px;height:42px;animation:spin 3s linear infinite}html:not(.open) #mus{visibility:hidden}#env:focus-visible{outline:0}
 footer{padding-bottom:110px!important}
 
 /* bordes de rayo */
@@ -410,25 +407,21 @@ html:not(.open) h1 span,html:not(.open) #hec svg{animation-play-state:paused}
 </main>
 <footer class="zig"><div class="big">Nos vemos en primera fila</div><p>El lugar y los horarios después de las 4:00 pm están por confirmar.</p></footer>
 
-<div id="mus"><a id="mb" href="https://www.youtube.com/watch?v=RF0HhrwIwp0" target="_blank" rel="noopener"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#171412"/><path fill="none" stroke="#6b645c" stroke-width="1.500" d="M21 6a15 15 0 0 1 15 15M21 36A15 15 0 0 1 6 21M21 10a11 11 0 0 1 11 11M21 32a11 11 0 0 1-11-11"/><circle cx="21" cy="21" r="7" fill="#b92b1c"/><circle cx="21" cy="21" r="2" fill="#f8ecd2"/></svg>Pon la música</a><div id="mp" hidden></div></div>
+<div id="mus"><button id="mb" type="button"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#171412"/><path fill="none" stroke="#6b645c" stroke-width="1.500" d="M21 6a15 15 0 0 1 15 15M21 36A15 15 0 0 1 6 21M21 10a11 11 0 0 1 11 11M21 32a11 11 0 0 1-11-11"/><circle cx="21" cy="21" r="7" fill="#b92b1c"/><circle cx="21" cy="21" r="2" fill="#f8ecd2"/></svg>Pon la música</button></div>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* Sex on Fire, Kings of Leon: reproductor oficial de YouTube. Dentro de Claude no se permite, ahí el botón abre YouTube */
-const mb=$('#mb'),mp=$('#mp');
-if(/(^|\.)github\.io$/.test(location.hostname))mb.onclick=e=>{e.preventDefault();mp.innerHTML='<button type="button">Cerrar</button><iframe title="Sex on Fire, Kings of Leon" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/RF0HhrwIwp0?autoplay=1&playsinline=1&loop=1&playlist=RF0HhrwIwp0&rel=0"></iframe>';mb.hidden=true;mp.hidden=false;mp.querySelector('button').onclick=()=>{mp.innerHTML='';mp.hidden=true;mb.hidden=false;mb.focus()}};
-/* Tu grabación: pon el archivo junto a index.html y escribe aquí su nombre, por ejemplo 'cancion.mp3' */
-const SONG='';
-let au=null;
-if(SONG){au=new Audio(SONG);au.loop=true;au.preload='auto';au.volume=.7;const tx=mb.lastChild,ver=()=>{tx.textContent=au.paused?'Pon la música':'Pausar';mb.classList.toggle('son',!au.paused)};
-mb.removeAttribute('href');mb.removeAttribute('target');mb.setAttribute('role','button');mb.tabIndex=0;mb.onclick=()=>{au.paused?au.play().catch(()=>{}):au.pause()};mb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mb.click()}};au.onplay=au.onpause=ver;
-let iba=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){iba=!au.paused;au.pause()}else if(iba)au.play().catch(()=>{})})}
+const mb=$('#mb');
+/* música: archivo junto a index.html */
+const au=new Audio('cancion.mp3');au.loop=true;au.preload='auto';au.volume=.8;
+mb.onclick=()=>{au.paused?au.play().catch(()=>{}):au.pause()};au.onplay=au.onpause=()=>{mb.lastChild.textContent=au.paused?'Pon la música':'Pausar'};
+let iba=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){iba=!au.paused;au.pause()}else if(iba)au.play().catch(()=>{})});
 /* al abrir: siempre arriba, con la banda a la vista */
 try{history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch{}
 const env=$('#env'),arriba=()=>scrollTo({top:0,behavior:'instant'});
-const abrir=()=>{arriba();document.documentElement.classList.add('open');if(au)au.play().catch(()=>{});setTimeout(()=>{env.remove();arriba()},calm?0:2200)};
+const abrir=()=>{arriba();document.documentElement.classList.add('open');au.play().catch(()=>{});setTimeout(()=>{env.remove();arriba()},calm?0:2200)};
 arriba();addEventListener('load',()=>{if(env.isConnected)arriba()});
-if(calm)abrir();else{env.onclick=()=>{env.onclick=null;abrir();if(!au&&mb.onclick)mb.click()};env.focus({preventScroll:true})}
+if(calm)abrir();else{env.onclick=()=>{env.onclick=null;abrir()};env.focus({preventScroll:true})}
 
 $('#list').innerHTML=[['4:00 pm','Abren puertas','Llega temprano y agarra lugar cerca del escenario.'],['5:00 pm','Hamburguesas y hot dogs','Recién hechos, para aguantar el concierto.'],['7:00 pm','The Classic 5 en vivo','Old School Band, la banda de la noche. <a href="https://www.instagram.com/theclassic5five" target="_blank" rel="noopener">Síguelos en Instagram: @theclassic5five</a>'],['9:00 pm','Pastel y mañanitas','En versión pesada, cantando todos.'],['9:30 pm','Karaoke sin piedad','Se vale desafinar. No se vale rajarse.']]
 .map(([t,h,p],i)=>`<li class="rv" style="--x:${40+i*14}px;--r:1deg"><time>${t}</time><div><h3>${h}</h3><p>${p}</p></div></li>`).join('');
